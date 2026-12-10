@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffe4ec">
 <title>Sana bir sorum var 💌</title>
-<meta name="claude:search" content="A playful mobile date invitation with a yes/no question where the No button runs away and the Yes button grows. After saying yes, the visitor ranks activities, picks a pastry, flips little love-note cards and gets a pink ticket with a countdown. Romantic, snowy winter style, similar to the popular will-you-go-out-with-me pages.">
+<meta name="claude:search" content="A playful mobile date invitation with a yes/no question where the No button runs away and the Yes button grows. After saying yes, a short quiz flips the game so Yes runs away and No grows, then the visitor ranks activities, picks a pastry, flips little love-note cards and gets a pink ticket with a countdown. Romantic, snowy winter style, similar to the popular will-you-go-out-with-me pages.">
 <meta property="og:title" content="Sana bir sorum var 💌">
 <meta property="og:description" content="Sadece senin için hazırlandı. Aç bakalım 🌸">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,10 +74,16 @@
   .when{display:flex;justify-content:center;gap:10px;margin:16px 0 6px;flex-wrap:wrap}
   .chip{background:#fff0f4;color:var(--pink-d);border-radius:14px;padding:10px 14px;font-weight:800;font-size:15px}
   .answers{position:relative;display:flex;justify-content:center;align-items:center;gap:16px;margin-top:22px;min-height:80px}
-  #yes{transition:transform .35s cubic-bezier(.2,1.6,.4,1);transform-origin:center;z-index:3;position:relative}
+  #yes{transition:transform .35s cubic-bezier(.2,1.6,.4,1);transform-origin:center;z-index:60;position:relative}
   #no{background:#efe7eb;color:var(--muted);box-shadow:none;z-index:50;transition:left .28s ease, top .28s ease, opacity .4s, transform .4s}
   #no.flee{position:fixed}
   #no.gone{opacity:0;transform:scale(0) rotate(180deg);pointer-events:none}
+  #qyes{background:#efe7eb;color:var(--muted);box-shadow:none;z-index:50;transition:left .28s ease, top .28s ease, opacity .4s, transform .4s}
+  #qyes.flee{position:fixed}
+  #qyes.gone{opacity:0;transform:scale(0) rotate(-180deg);pointer-events:none}
+  #qno{transition:transform .35s cubic-bezier(.2,1.6,.4,1);position:relative;z-index:60}
+  .qcount{font-weight:800;color:var(--pink);font-size:14px;letter-spacing:.02em}
+  #qtext{min-height:58px;animation:pop .4s}
   .tease{min-height:24px;margin-top:14px;font-weight:800;color:var(--pink-d)}
 
   /* toast love note */
@@ -187,7 +193,7 @@
   <!-- 1. Merhaba -->
   <section class="screen" id="s-hello">
     <div class="card">
-      <div class="progress"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="progress"></div>
       <div class="emoji-big">🌸</div>
       <h1>Merhaba Reyhan'ım</h1>
       <p>Seni o kadar çok özledim ki bunu sana sıradan bir mesajla soramazdım.</p>
@@ -199,7 +205,7 @@
   <!-- 2. Soru -->
   <section class="screen" id="s-ask">
     <div class="card">
-      <div class="progress"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+      <div class="progress"></div>
       <div class="emoji-big">🥺</div>
       <h2>Reyhan, benimle buluşur musun?</h2>
       <div class="when">
@@ -219,19 +225,35 @@
   <!-- 3. Yaşasın -->
   <section class="screen" id="s-yay">
     <div class="card">
-      <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="progress"></div>
       <div class="emoji-big">🥳</div>
       <h1>Yaşasıııın!</h1>
       <p class="strong">Pazartesi saat 10:30'da Oslo'dayız! ❤️</p>
       <p>Şu an dünyanın en mutlu insanıyım. O günü dört gözle bekliyorum, sayıyorum saatleri.</p>
-      <div class="stack"><button class="btn full" data-go="s-plan">Peki ne yapalım? 🗺️</button></div>
+      <div class="stack"><button class="btn full" data-go="s-quiz">Ama önce birkaç küçük soru 😏</button></div>
+    </div>
+  </section>
+
+  <!-- 3b. Tatlı sorular: bu sefer Evet kaçar, Hayır büyür -->
+  <section class="screen" id="s-quiz">
+    <div class="card">
+      <div class="progress"></div>
+      <div class="emoji-big" id="qemoji">😏</div>
+      <div class="qcount" id="qcount"></div>
+      <h2 id="qtext"></h2>
+      <p id="qhint">Dürüst cevap ver bakalım…</p>
+      <div class="answers">
+        <button class="btn" id="qyes">Evet</button>
+        <button class="btn" id="qno">Hayır 💖</button>
+      </div>
+      <div class="tease" id="qtease" style="margin-top:34px"></div>
     </div>
   </section>
 
   <!-- 4. Plan sıralama -->
   <section class="screen" id="s-plan">
     <div class="card">
-      <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+      <div class="progress"></div>
       <h2>Oslo'da ilk ne yapalım? 🗺️</h2>
       <p>Sırayla dokun: ilk dokunduğun <b>1.</b> olur. Tekrar dokunursan çıkar.</p>
       <div class="acts" id="acts"></div>
@@ -247,7 +269,7 @@
   <!-- 5. Çörek -->
   <section class="screen" id="s-bun">
     <div class="card">
-      <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+      <div class="progress"></div>
       <div class="emoji-big">🥐</div>
       <h2>Bir de çörek meselesi var…</h2>
       <p>Soğukta sıcak bir çörek şart. Hangisini sana ayırayım?</p>
@@ -260,7 +282,7 @@
   <!-- 6. Kartlar -->
   <section class="screen" id="s-cards">
     <div class="card">
-      <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <div class="progress"></div>
       <h2>Sana küçük notlarım var 💌</h2>
       <p>Hepsini açmak için dokun.</p>
       <div class="flips" id="flips"></div>
@@ -326,7 +348,12 @@
   }
 
   /* ---------- ekran geçişi ---------- */
+  const ORDER = ["s-hello","s-ask","s-yay","s-quiz","s-plan","s-bun","s-cards"];
   function go(id) {
+    const at = ORDER.indexOf(id);
+    const pb = document.querySelector("#" + id + " .progress");
+    if (pb) pb.innerHTML = ORDER.map((_, i) => `<i class="${i <= at ? "on" : ""}"></i>`).join("");
+    if (id === "s-quiz") showQ();
     $$(".screen").forEach(s => s.classList.remove("active"));
     $("#" + id).classList.add("active");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -349,6 +376,7 @@
   const noteFor = {
     "s-hello":  ["💗", "Seni çok özledim, biliyor musun?"],
     "s-ask":    ["🤞", "Lütfen evet de… kalbim pır pır"],
+    "s-quiz":   ["😇", "Bu sefer kurallar değişti, dikkat et!"],
     "s-plan":   ["🫶", "Seninle her yer güzel ama yine de sen seç"],
     "s-bun":    ["☕", "Sen benim en tatlı çöreğimsin"],
     "s-cards":  ["💌", "Bunları sana yazarken gülümsedim"],
@@ -389,6 +417,8 @@
   }
   $("#copy-link").addEventListener("click", e => copy(pageUrl(), e.currentTarget, "Kopyalandı ✅"));
 
+  const answers = { date: "", plan: [], leftToMe: false, bun: "", noTries: 0 };
+
   /* ---------- EVET / HAYIR oyunu ---------- */
   const yes = $("#yes"), no = $("#no"), tease = $("#tease");
   const noTexts = [
@@ -424,6 +454,9 @@
     }
     no.textContent = noTexts[tries - 1];
 
+    runAway(no, yes);
+  }
+  function runAway(no, yes) {
     // ekran içinde, Evet butonuyla çakışmayan rastgele bir yere kaç
     const r = no.getBoundingClientRect();
     if (!no.classList.contains("flee")) {
@@ -433,13 +466,15 @@
     }
     const pad = 16, W = innerWidth, H = innerHeight;
     const nw = Math.max(r.width, 120), nh = r.height;
-    const y = yes.getBoundingClientRect();
+    // büyüyen butonun son boyutunu hesaba katmak için geniş bir pay bırak
+    const b0 = yes.getBoundingClientRect(), m = 40 + b0.width * 0.35;
+    const y = { left: b0.left - m, right: b0.right + m, top: b0.top - m, bottom: b0.bottom + m };
     let x, yy, k = 0;
     do {
       x = pad + Math.random() * (W - nw - pad * 2);
       yy = pad + 60 + Math.random() * (H - nh - pad * 2 - 120);
       k++;
-    } while (k < 40 && !(x + nw < y.left - 10 || x > y.right + 10 || yy + nh < y.top - 10 || yy > y.bottom + 10));
+    } while (k < 80 && !(x + nw < y.left - 10 || x > y.right + 10 || yy + nh < y.top - 10 || yy > y.bottom + 10));
     no.style.left = x + "px"; no.style.top = yy + "px";
   }
   // telefonda dokunmaya başlar başlamaz kaçar, tıklamaya asla izin vermez
@@ -457,8 +492,56 @@
     setTimeout(() => go("s-yay"), 650);
   });
 
+  /* ---------- tatlı sorular: Evet kaçar, Hayır büyür ---------- */
+  const QS = [
+    { e: "🥺", q: "Benden sıkıldın mı?",                          r: "Oh be, içim rahatladı 😮‍💨" },
+    { e: "😏", q: "Benden daha yakışıklısını gördün mü hiç?",      r: "Biliyordum zaten 😎" },
+    { e: "🤗", q: "Pazartesi sarılmadan ayrılabilir miyiz?",       r: "Asla! Sımsıkı sarılacağım 🫂" },
+    { e: "😤", q: "Bana kızgın mısın?",                            r: "Sen kızamazsın ki bana, çok tatlısın 🍬" },
+    { e: "🥐", q: "Çöreğini benimle paylaşmayacak mısın?",         r: "Bir ısırık senden, bir ısırık benden 🥐" },
+    { e: "💔", q: "Bu buluşmadan vazgeçer misin?",                 r: "Ben de vazgeçmem, söz 🤞" },
+    { e: "🙈", q: "Beni bir gün bile özlemedin mi?",               r: "Ben de seni her gün özledim 💗" }
+  ];
+  const QYES = ["Hmm… 🤔","Emin misin? 😳","Yakalayamazsın 😜","Bu buton yalan söylüyor 🙃","Tekrar dene 😏","Evet olmaz 🙅🏻‍♀️","Kaçtım gittim 🏃🏻‍♀️💨"];
+  const QTEASE = ["Evet bugün izinli 😅","Hayır ne kadar güzel büyüyor bak 👀","Doğru cevap belli 💖","Kalbin Hayır diyor, biliyorum 😇"];
+  const qyes = $("#qyes"), qno = $("#qno"), qtease = $("#qtease");
+  let qi = 0, qtries = 0, qLast = 0;
+  answers.quizYesTries = 0;
+  function showQ() {
+    const x = QS[qi];
+    $("#qemoji").textContent = x.e;
+    $("#qcount").textContent = `Soru ${qi + 1} / ${QS.length}`;
+    const qt = $("#qtext"); qt.textContent = x.q; qt.style.animation = "none"; void qt.offsetWidth; qt.style.animation = "";
+    qtries = 0; qtease.textContent = "";
+    qyes.textContent = "Evet"; qyes.classList.remove("flee", "gone"); qyes.style.left = qyes.style.top = "";
+    qno.style.transform = "";
+  }
+  function qflee(ev) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    if (qyes.classList.contains("gone")) return;
+    const now = Date.now(); if (now - qLast < 350) return; qLast = now;
+    qtries++; answers.quizYesTries++;
+    qno.style.transform = `scale(${Math.min(1 + qtries * 0.25, 2.2)})`;
+    qtease.textContent = QTEASE[(qtries - 1) % QTEASE.length];
+    if (qtries >= 5) {
+      qyes.textContent = QYES[QYES.length - 1];
+      setTimeout(() => { qyes.classList.add("gone"); qtease.textContent = "Evet kaçtı 🏃🏻‍♀️💨 Kalan tek cevap belli 💖"; }, 400);
+      return;
+    }
+    qyes.textContent = QYES[(qtries - 1) % (QYES.length - 1)];
+    runAway(qyes, qno);
+  }
+  ["pointerdown", "mouseenter", "click"].forEach(t => qyes.addEventListener(t, qflee));
+  qyes.addEventListener("touchstart", qflee, { passive: false });
+  qno.addEventListener("click", e => {
+    burst(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2, 22);
+    note(QS[qi].e === "🙈" ? "💗" : "💖", QS[qi].r, 2600);
+    qyes.classList.add("gone");
+    qi++;
+    setTimeout(() => { if (qi < QS.length) showQ(); else go("s-plan"); }, 700);
+  });
+
   /* ---------- aktiviteler ---------- */
-  const answers = { date: "", plan: [], leftToMe: false, bun: "", noTries: 0 };
   const ACTS = [
     { id: "park",  ic: "🌳", t: "Parkta el ele yürüyüş",  s: "Vigelandsparken / Frognerparken, karlı heykeller arasında" },
     { id: "view",  ic: "🏔️", t: "Manzaralı yerler",        s: "Holmenkollen, Ekebergparken ya da Opera binasının çatısı" },
@@ -588,6 +671,7 @@
       "Teoman 💌",
       "Pazartesi 14 Aralık, 10:30, Oslo → EVET! 💖",
       answers.noTries ? `(Hayır'a ${answers.noTries} kere basmaya çalıştım ama kaçtı 😅)` : "",
+      "Tatlı soruların hepsine Hayır dedim 😇" + (answers.quizYesTries ? ` (Evet'e ${answers.quizYesTries} kere uzandım ama kaçtı 😅)` : ""),
       "",
       "Planımız:",
       ...planList().map((t, i) => `${i + 1}. ${t}`),
