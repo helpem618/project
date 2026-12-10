@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffe4ec">
+<title>Sana bir sorum var 💌</title>
+<meta property="og:title" content="Sana bir sorum var 💌">
+<meta property="og:description" content="Sadece senin için hazırlandı. Aç bakalım 🌸">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#ff5c8a; --pink-d:#e23a6c; --rose:#ffd6e2; --cream:#fff8f3;
+    --ink:#3d2433; --muted:#8a6677; --gold:#f5b942; --green:#3fbf7f;
+    --card-shadow:0 18px 40px -18px rgba(226,58,108,.45), 0 4px 12px rgba(61,36,51,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,#ffe4ec 0%,#fff1e8 45%,#e8f0ff 100%);
+    background-attachment:fixed;
+    overflow-x:hidden;
+    min-height:100dvh;
+  }
+  .hand{font-family:"Caveat",cursive}
+  /* falling snow + hearts */
+  #sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .flake{position:absolute;top:-30px;opacity:.85;animation:fall linear infinite;user-select:none}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+
+  main{position:relative;z-index:1;min-height:100dvh;display:flex;align-items:center;justify-content:center;
+       padding:calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}
+  .screen{display:none;width:100%;max-width:420px;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+  .screen.active{display:block}
+  @keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+
+  .card{background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+        border-radius:28px;padding:28px 22px;box-shadow:var(--card-shadow);text-align:center;position:relative}
+  .emoji-big{font-size:64px;line-height:1;margin-bottom:8px;display:inline-block;animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+  h1{font-family:"Caveat",cursive;font-size:42px;line-height:1.05;margin:6px 0 10px;color:var(--pink-d)}
+  h2{font-size:22px;margin:4px 0 10px;line-height:1.25}
+  p{margin:8px 0;line-height:1.5;color:var(--muted);font-size:16px}
+  .strong{color:var(--ink);font-weight:800}
+
+  button{font-family:inherit;border:0;cursor:pointer;touch-action:manipulation}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+       padding:15px 26px;border-radius:999px;font-size:18px;font-weight:800;
+       background:var(--pink);color:#fff;box-shadow:0 10px 22px -10px var(--pink-d);
+       transition:transform .15s, box-shadow .15s}
+  .btn:active{transform:scale(.96)}
+  .btn.ghost{background:#fff;color:var(--pink-d);border:2px solid var(--rose);box-shadow:none}
+  .btn.full{width:100%}
+  .stack{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+
+  /* profiles */
+  .profiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+  .profile{background:#fff;border-radius:22px;padding:20px 10px;border:2px solid var(--rose);
+           font-size:18px;font-weight:800;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px;
+           transition:transform .15s, border-color .15s}
+  .profile:active{transform:scale(.95)}
+  .profile .av{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:38px}
+  .profile.her .av{background:linear-gradient(135deg,#ffc2d4,#ff8fb1)}
+  .profile.him .av{background:linear-gradient(135deg,#c9dcff,#8fb3ff)}
+  .profile small{font-weight:600;color:var(--muted);font-size:13px}
+
+  /* question */
+  .when{display:flex;justify-content:center;gap:10px;margin:16px 0 6px;flex-wrap:wrap}
+  .chip{background:#fff0f4;color:var(--pink-d);border-radius:14px;padding:10px 14px;font-weight:800;font-size:15px}
+  .answers{position:relative;display:flex;justify-content:center;align-items:center;gap:16px;margin-top:22px;min-height:80px}
+  #yes{transition:transform .35s cubic-bezier(.2,1.6,.4,1);transform-origin:center;z-index:3;position:relative}
+  #no{background:#efe7eb;color:var(--muted);box-shadow:none;z-index:50;transition:left .28s ease, top .28s ease, opacity .4s, transform .4s}
+  #no.flee{position:fixed}
+  #no.gone{opacity:0;transform:scale(0) rotate(180deg);pointer-events:none}
+  .tease{min-height:24px;margin-top:14px;font-weight:800;color:var(--pink-d)}
+
+  /* toast love note */
+  #note{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,160%);
+        z-index:100;background:#fff;border-radius:20px;padding:14px 18px;max-width:340px;width:calc(100% - 36px);
+        box-shadow:var(--card-shadow);display:flex;gap:12px;align-items:center;transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+  #note.show{transform:translate(-50%,0)}
+  #note .e{font-size:30px}
+  #note .t{font-family:"Caveat",cursive;font-size:24px;line-height:1.1;color:var(--pink-d);text-align:left}
+
+  /* activities */
+  .acts{display:flex;flex-direction:column;gap:10px;margin-top:16px;text-align:left}
+  .act{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #f6e3ea;border-radius:18px;padding:12px 14px;
+       font-size:16px;font-weight:800;color:var(--ink);width:100%;text-align:left;transition:all .2s}
+  .act .ic{font-size:28px;width:40px;text-align:center}
+  .act .tx{flex:1}
+  .act .tx small{display:block;font-weight:600;color:var(--muted);font-size:13px;margin-top:2px}
+  .act .num{width:34px;height:34px;border-radius:50%;border:2px dashed #f0c6d4;display:grid;place-items:center;
+            font-weight:800;color:#fff;flex:none;transition:all .25s}
+  .act.on{border-color:var(--pink);background:#fff5f8}
+  .act.on .num{background:var(--pink);border:0;transform:scale(1.1)}
+  .row{display:flex;gap:10px;margin-top:14px}
+  .row .btn{flex:1;padding:14px 10px;font-size:16px}
+  .leave{margin-top:14px;width:100%;background:linear-gradient(135deg,#fff3c9,#ffe0ec);color:var(--ink);
+         border-radius:18px;padding:14px;font-size:16px;font-weight:800;border:2px dashed #f5c26b}
+  .leave.on{border-style:solid;border-color:var(--gold);box-shadow:0 0 0 4px #fff3c9}
+
+  /* buns */
+  .buns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .bun{background:#fff;border:2px solid #f6e3ea;border-radius:20px;padding:14px 8px;font-weight:800;font-size:15px;color:var(--ink);
+       display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .2s}
+  .bun .ic{font-size:40px}
+  .bun small{font-weight:600;color:var(--muted);font-size:12px;line-height:1.3}
+  .bun.on{border-color:var(--gold);background:#fffaf0;transform:scale(1.03)}
+
+  /* flip cards */
+  .flips{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .flip{perspective:800px;height:150px;background:none;padding:0}
+  .flip .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+  .flip.open .in{transform:rotateY(180deg)}
+  .flip .f,.flip .b{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+                    display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px}
+  .flip .f{background:linear-gradient(135deg,#ff8fb1,#ff5c8a);color:#fff;font-weight:800;font-size:14px;gap:6px}
+  .flip .f span{font-size:36px}
+  .flip .b{background:#fff;border:2px solid var(--rose);transform:rotateY(180deg);
+           font-family:"Caveat",cursive;font-size:21px;line-height:1.15;color:var(--pink-d)}
+
+  /* ticket */
+  .ticket{background:#fff;border-radius:24px;overflow:hidden;box-shadow:var(--card-shadow);text-align:left}
+  .ticket .top{background:linear-gradient(135deg,#ff8fb1,#ff5c8a);color:#fff;padding:20px 22px}
+  .ticket .top .hand{font-size:34px;line-height:1}
+  .ticket .top small{opacity:.9;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11px}
+  .ticket .mid{padding:18px 22px;border-bottom:2px dashed #f3d3de;position:relative}
+  .ticket .mid:before,.ticket .mid:after{content:"";position:absolute;bottom:-12px;width:24px;height:24px;border-radius:50%;
+       background:#ffeef0}
+  .ticket .mid:before{left:-12px}.ticket .mid:after{right:-12px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
+  .kv b{color:var(--muted);font-weight:700}
+  .kv span{font-weight:800}
+  .ticket .plan{padding:16px 22px 20px}
+  .ticket ol{margin:8px 0 0;padding-left:22px;line-height:1.8;font-weight:700}
+  .count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+  .count div{background:#fff0f4;border-radius:14px;padding:10px 4px;text-align:center}
+  .count b{display:block;font-size:24px;color:var(--pink-d)}
+  .count small{font-size:11px;color:var(--muted);font-weight:700}
+
+  .progress{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+  .progress i{width:8px;height:8px;border-radius:50%;background:#f3cbd8;transition:all .3s}
+  .progress i.on{width:22px;border-radius:6px;background:var(--pink)}
+
+  .heart-burst{position:fixed;pointer-events:none;z-index:200;font-size:24px;animation:burst 1.4s ease-out forwards}
+  @keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.6);opacity:0}}
+  .tiny{font-size:13px;color:var(--muted);margin-top:14px}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+
+<main>
+  <!-- 0. Kim? -->
+  <section class="screen active" id="s-who">
+    <div class="card">
+      <div class="emoji-big">💌</div>
+      <h1>Kimsin bakalım?</h1>
+      <p>Bu küçük sayfa çok özel birisi için hazırlandı.</p>
+      <div class="profiles">
+        <button class="profile her" data-who="reyhan"><div class="av">👸🏻</div>Reyhan<small>dünyanın en güzeli</small></button>
+        <button class="profile him" data-who="teoman"><div class="av">🤵🏻</div>Teoman<small>hazırlayan</small></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 0b. Teoman -->
+  <section class="screen" id="s-teoman">
+    <div class="card">
+      <div class="emoji-big">😏</div>
+      <h1>Teoman, sen misin?</h1>
+      <p>Bu sayfa <span class="strong">Reyhan</span> için. Linki ona gönder, gerisini bana bırak 😉</p>
+      <div class="stack">
+        <button class="btn" id="share-link">Linki Reyhan'a gönder 💌</button>
+        <button class="btn ghost" data-go="s-who">Geri dön</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. Merhaba -->
+  <section class="screen" id="s-hello">
+    <div class="card">
+      <div class="progress"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="emoji-big">🌸</div>
+      <h1>Merhaba Reyhan'ım</h1>
+      <p>Seni o kadar çok özledim ki bunu sana sıradan bir mesajla soramazdım.</p>
+      <p class="strong">O yüzden sana küçük bir sayfa yaptım… 🥹</p>
+      <div class="stack"><button class="btn full" data-go="s-ask">Hadi göster 👀</button></div>
+    </div>
+  </section>
+
+  <!-- 2. Soru -->
+  <section class="screen" id="s-ask">
+    <div class="card">
+      <div class="progress"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+      <div class="emoji-big">🥺</div>
+      <h2>Reyhan, benimle buluşur musun?</h2>
+      <div class="when">
+        <div class="chip">📅 Pazartesi, 14 Aralık</div>
+        <div class="chip">⏰ 10:30</div>
+        <div class="chip">📍 Oslo</div>
+      </div>
+      <p>O gün buluşalım mı? 💕</p>
+      <div class="answers">
+        <button class="btn" id="yes">Evet 💖</button>
+        <button class="btn" id="no">Hayır</button>
+      </div>
+      <div class="tease" id="tease"></div>
+    </div>
+  </section>
+
+  <!-- 3. Yaşasın -->
+  <section class="screen" id="s-yay">
+    <div class="card">
+      <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="emoji-big">🥳</div>
+      <h1>Yaşasıııın!</h1>
+      <p class="strong">Pazartesi saat 10:30'da Oslo'dayız! ❤️</p>
+      <p>Şu an dünyanın en mutlu insanıyım. O günü dört gözle bekliyorum, sayıyorum saatleri.</p>
+      <div class="stack"><button class="btn full" data-go="s-plan">Peki ne yapalım? 🗺️</button></div>
+    </div>
+  </section>
+
+  <!-- 4. Plan sıralama -->
+  <section class="screen" id="s-plan">
+    <div class="card">
+      <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+      <h2>Oslo'da ilk ne yapalım? 🗺️</h2>
+      <p>Sırayla dokun: ilk dokunduğun <b>1.</b> olur. Tekrar dokunursan çıkar.</p>
+      <div class="acts" id="acts"></div>
+      <button class="leave" id="leave">😌 Bana bırakırsın, sen planla sevgilim</button>
+      <div class="row">
+        <button class="btn ghost" id="reset">Sıfırla</button>
+        <button class="btn" id="plan-next">Devam 💕</button>
+      </div>
+      <div class="tease" id="plan-msg"></div>
+    </div>
+  </section>
+
+  <!-- 5. Çörek -->
+  <section class="screen" id="s-bun">
+    <div class="card">
+      <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+      <div class="emoji-big">🥐</div>
+      <h2>Bir de çörek meselesi var…</h2>
+      <p>Soğukta sıcak bir çörek şart. Hangisini sana ayırayım?</p>
+      <div class="buns" id="buns"></div>
+      <div class="stack"><button class="btn full" id="bun-next">Bu da tamam! ☕</button></div>
+      <div class="tease" id="bun-msg"></div>
+    </div>
+  </section>
+
+  <!-- 6. Kartlar -->
+  <section class="screen" id="s-cards">
+    <div class="card">
+      <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <h2>Sana küçük notlarım var 💌</h2>
+      <p>Hepsini açmak için dokun.</p>
+      <div class="flips" id="flips"></div>
+      <div class="stack"><button class="btn full" id="cards-next" style="display:none">Buluşma biletimiz 🎟️</button></div>
+    </div>
+  </section>
+
+  <!-- 7. Bilet -->
+  <section class="screen" id="s-ticket">
+    <div class="ticket">
+      <div class="top">
+        <small>Buluşma bileti · 1 Reyhan + 1 Teoman</small>
+        <div class="hand">Reyhan 💖 Teoman</div>
+      </div>
+      <div class="mid">
+        <div class="kv">
+          <b>Tarih</b><span>Pazartesi, 14 Aralık 2026</span>
+          <b>Saat</b><span>10:30</span>
+          <b>Yer</b><span>Oslo 🇳🇴</span>
+          <b>Çörek</b><span id="t-bun">—</span>
+        </div>
+        <div class="count" id="count">
+          <div><b id="cd-d">0</b><small>gün</small></div>
+          <div><b id="cd-h">0</b><small>saat</small></div>
+          <div><b id="cd-m">0</b><small>dakika</small></div>
+          <div><b id="cd-s">0</b><small>saniye</small></div>
+        </div>
+      </div>
+      <div class="plan">
+        <b>Planımız</b>
+        <ol id="t-plan"></ol>
+        <div class="stack">
+          <button class="btn full" id="send">Cevabımı Teoman'a gönder 💌</button>
+          <button class="btn ghost full" id="ics">Takvimime ekle 📅</button>
+        </div>
+        <p class="tiny" style="text-align:center">Sıcak giyin, gerisini bana bırak. Seni çok seviyorum ❤️</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="note"><div class="e" id="note-e">💗</div><div class="t" id="note-t"></div></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const MEET = new Date("2026-12-14T09:30:00Z"); // 10:30 Oslo (CET)
+
+  /* ---------- gökyüzü: kar + kalp ---------- */
+  const sky = $("#sky");
+  const bits = ["❄️","❄️","❄️","💗","🤍","✨"];
+  for (let i = 0; i < 26; i++) {
+    const f = document.createElement("div");
+    f.className = "flake";
+    f.textContent = bits[i % bits.length];
+    f.style.left = Math.random() * 100 + "vw";
+    f.style.fontSize = 10 + Math.random() * 16 + "px";
+    f.style.animationDuration = 8 + Math.random() * 10 + "s";
+    f.style.animationDelay = -Math.random() * 18 + "s";
+    sky.appendChild(f);
+  }
+
+  /* ---------- ekran geçişi ---------- */
+  function go(id) {
+    $$(".screen").forEach(s => s.classList.remove("active"));
+    $("#" + id).classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (noteFor[id]) setTimeout(() => note(...noteFor[id]), 700);
+    if (id === "s-ticket") buildTicket();
+  }
+  $$("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+
+  /* ---------- aralarda çıkan küçük aşk notları ---------- */
+  const noteEl = $("#note");
+  let noteTimer;
+  function note(e, t, ms = 3600) {
+    $("#note-e").textContent = e;
+    $("#note-t").textContent = t;
+    noteEl.classList.add("show");
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => noteEl.classList.remove("show"), ms);
+  }
+  noteEl.addEventListener("click", () => noteEl.classList.remove("show"));
+  const noteFor = {
+    "s-hello":  ["💗", "Seni çok özledim, biliyor musun?"],
+    "s-ask":    ["🤞", "Lütfen evet de… kalbim pır pır"],
+    "s-plan":   ["🫶", "Seninle her yer güzel ama yine de sen seç"],
+    "s-bun":    ["☕", "Sen benim en tatlı çöreğimsin"],
+    "s-cards":  ["💌", "Bunları sana yazarken gülümsedim"],
+    "s-ticket": ["❤️", "Pazartesi sana sımsıkı sarılacağım"]
+  };
+
+  /* ---------- kalp patlaması ---------- */
+  function burst(x, y, n = 28) {
+    const em = ["💖","💕","💗","❤️","✨","🌸","🥰"];
+    for (let i = 0; i < n; i++) {
+      const h = document.createElement("div");
+      h.className = "heart-burst";
+      h.textContent = em[i % em.length];
+      const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 180;
+      h.style.left = x + "px"; h.style.top = y + "px";
+      h.style.setProperty("--dx", Math.cos(a) * d + "px");
+      h.style.setProperty("--dy", Math.sin(a) * d - 60 + "px");
+      h.style.setProperty("--r", (Math.random() * 360 - 180) + "deg");
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 1500);
+    }
+  }
+
+  /* ---------- kim? ---------- */
+  $$(".profile").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.who === "reyhan") go("s-hello");
+    else go("s-teoman");
+  }));
+  $("#share-link").addEventListener("click", async () => {
+    const url = location.href.split("#")[0];
+    const text = "Reyhan, sana küçük bir sorum var 💌 " + url;
+    if (navigator.share) { try { await navigator.share({ title: "Sana bir sorum var 💌", text: "Reyhan, sana küçük bir sorum var 💌", url }); return; } catch (e) {} }
+    location.href = "https://wa.me/?text=" + encodeURIComponent(text);
+  });
+
+  /* ---------- EVET / HAYIR oyunu ---------- */
+  const yes = $("#yes"), no = $("#no"), tease = $("#tease");
+  const noTexts = [
+    "Emin misin? 🥺", "Bir daha düşün 🙈", "Yakalayamazsın 😜", "Çok mu emin? 😢",
+    "Kalbimi kırma 💔", "Ama çörek var! 🥐", "Hadi ama Reyhan 🥹", "Olmaz öyle şey 🙅🏻‍♂️",
+    "Son şansın 😏", "Peki… ben kaçtım 🏃🏻‍♂️💨"
+  ];
+  const teaseTexts = [
+    "Hayır butonu biraz utangaç 😅", "Evet butonu büyüyor, fark ettin mi? 👀",
+    "Bu buton bugün çalışmıyor 🙃", "Kader seni Evet'e itiyor ✨",
+    "Bak Evet ne kadar güzel duruyor 💖", "Teoman burada bekliyor 🥺"
+  ];
+  let tries = 0, yesScale = 1, lastFlee = 0;
+
+  function flee(ev) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    if (no.classList.contains("gone")) return;
+    const now = Date.now();
+    if (now - lastFlee < 350) return; // bir dokunuş = bir deneme
+    lastFlee = now;
+    tries++;
+    yesScale = Math.min(1 + tries * 0.22, 3);
+    yes.style.transform = `scale(${yesScale})`;
+    tease.textContent = teaseTexts[(tries - 1) % teaseTexts.length];
+
+    if (tries >= noTexts.length) {
+      no.textContent = noTexts[noTexts.length - 1];
+      setTimeout(() => {
+        no.classList.add("gone");
+        tease.textContent = "Hayır seçeneği kaçtı gitti 🏃🏻‍♂️💨 Artık tek seçenek var 💖";
+      }, 450);
+      return;
+    }
+    no.textContent = noTexts[tries - 1];
+
+    // ekran içinde, Evet butonuyla çakışmayan rastgele bir yere kaç
+    const r = no.getBoundingClientRect();
+    if (!no.classList.contains("flee")) {
+      no.style.left = r.left + "px"; no.style.top = r.top + "px";
+      no.classList.add("flee");
+      void no.offsetWidth;
+    }
+    const pad = 16, W = innerWidth, H = innerHeight;
+    const nw = Math.max(r.width, 120), nh = r.height;
+    const y = yes.getBoundingClientRect();
+    let x, yy, k = 0;
+    do {
+      x = pad + Math.random() * (W - nw - pad * 2);
+      yy = pad + 60 + Math.random() * (H - nh - pad * 2 - 120);
+      k++;
+    } while (k < 40 && !(x + nw < y.left - 10 || x > y.right + 10 || yy + nh < y.top - 10 || yy > y.bottom + 10));
+    no.style.left = x + "px"; no.style.top = yy + "px";
+  }
+  // telefonda dokunmaya başlar başlamaz kaçar, tıklamaya asla izin vermez
+  no.addEventListener("pointerdown", flee);
+  no.addEventListener("touchstart", flee, { passive: false });
+  no.addEventListener("mouseenter", flee);
+  no.addEventListener("click", flee);
+
+  yes.addEventListener("click", e => {
+    const r = yes.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, 40);
+    no.classList.add("gone");
+    answers.date = "Evet 💖";
+    answers.noTries = tries;
+    setTimeout(() => go("s-yay"), 650);
+  });
+
+  /* ---------- aktiviteler ---------- */
+  const answers = { date: "", plan: [], leftToMe: false, bun: "", noTries: 0 };
+  const ACTS = [
+    { id: "park",  ic: "🌳", t: "Parkta el ele yürüyüş",  s: "Vigelandsparken / Frognerparken, karlı heykeller arasında" },
+    { id: "view",  ic: "🏔️", t: "Manzaralı yerler",        s: "Holmenkollen, Ekebergparken ya da Opera binasının çatısı" },
+    { id: "photo", ic: "📸", t: "Bol bol fotoğraf",         s: "Sen, ben ve Oslo'nun kış ışığı" },
+    { id: "food",  ic: "🍽️", t: "Güzel bir yemek",          s: "Aker Brygge'de deniz kenarında sıcacık bir sofra" },
+    { id: "cafe",  ic: "☕", t: "Kafe, çörek & sıcak kakao", s: "Önce ısınalım, sonra sohbet" }
+  ];
+  const actsBox = $("#acts");
+  ACTS.forEach(a => {
+    const b = document.createElement("button");
+    b.className = "act"; b.dataset.id = a.id;
+    b.innerHTML = `<div class="ic">${a.ic}</div><div class="tx">${a.t}<small>${a.s}</small></div><div class="num"></div>`;
+    b.addEventListener("click", () => {
+      answers.leftToMe = false; $("#leave").classList.remove("on");
+      const i = answers.plan.indexOf(a.id);
+      if (i >= 0) answers.plan.splice(i, 1); else answers.plan.push(a.id);
+      renderActs();
+      if (answers.plan.length === ACTS.length) note("🥰", "Mükemmel bir plan! Tam senin gibi");
+    });
+    actsBox.appendChild(b);
+  });
+  function renderActs() {
+    $$(".act").forEach(b => {
+      const i = answers.plan.indexOf(b.dataset.id);
+      b.classList.toggle("on", i >= 0);
+      b.querySelector(".num").textContent = i >= 0 ? i + 1 : "";
+    });
+  }
+  $("#leave").addEventListener("click", e => {
+    answers.leftToMe = !answers.leftToMe;
+    $("#leave").classList.toggle("on", answers.leftToMe);
+    if (answers.leftToMe) {
+      answers.plan = []; renderActs();
+      note("😎", "Tamamdır! Senin için en güzel günü planlayacağım");
+      burst(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2, 16);
+    }
+  });
+  $("#reset").addEventListener("click", () => { answers.plan = []; answers.leftToMe = false; $("#leave").classList.remove("on"); renderActs(); });
+  $("#plan-next").addEventListener("click", () => {
+    if (!answers.plan.length && !answers.leftToMe) {
+      $("#plan-msg").textContent = "En az birini seç ya da bana bırak 😊";
+      return;
+    }
+    $("#plan-msg").textContent = "";
+    go("s-bun");
+  });
+
+  /* ---------- çörekler ---------- */
+  const BUNS = [
+    { id: "kanel",     ic: "🌀", t: "Kanelbolle",        s: "Tarçınlı, sıcacık klasik" },
+    { id: "kardemomme",ic: "🥯", t: "Kardemommebolle",   s: "Kakuleli, kokusu bile yeter" },
+    { id: "skilling",  ic: "🍩", t: "Skillingsbolle",    s: "Kocaman, şekerli tarçın rulo" },
+    { id: "solbolle",  ic: "🌞", t: "Solbolle",          s: "Ortası kremalı güneş çöreği" },
+    { id: "hepsi",     ic: "🧺", t: "Hepsinden biraz!",  s: "Paylaşırız, sen bir ısırık ben bir ısırık" },
+    { id: "sen",       ic: "🍬", t: "En tatlı çörek sensin", s: "Bu seçenek hile ama olsun 😌" }
+  ];
+  const bunsBox = $("#buns");
+  BUNS.forEach(x => {
+    const b = document.createElement("button");
+    b.className = "bun"; b.dataset.id = x.id;
+    b.innerHTML = `<div class="ic">${x.ic}</div>${x.t}<small>${x.s}</small>`;
+    b.addEventListener("click", e => {
+      answers.bun = x.t;
+      $$(".bun").forEach(o => o.classList.toggle("on", o === b));
+      $("#bun-msg").textContent = "";
+      if (x.id === "sen") note("🙈", "Biliyordum zaten, şekerim benim");
+      burst(e.clientX, e.clientY, 10);
+    });
+    bunsBox.appendChild(b);
+  });
+  $("#bun-next").addEventListener("click", () => {
+    if (!answers.bun) { $("#bun-msg").textContent = "Bir çörek seç bakalım 🥐"; return; }
+    go("s-cards");
+  });
+
+  /* ---------- açılan aşk kartları ---------- */
+  const LOVE = [
+    { f: "💗", b: "Seni çok seviyorum, her gün biraz daha fazla" },
+    { f: "🌙", b: "Her gece seni düşünerek uyuyorum" },
+    { f: "🤍", b: "Seni o kadar çok özledim ki anlatamam" },
+    { f: "🌸", b: "Gülüşün, Oslo'nun en güzel manzarası" },
+    { f: "🧸", b: "Sana sarılmayı iple çekiyorum" },
+    { f: "✨", b: "İyi ki varsın, iyi ki benimlesin" }
+  ];
+  const flips = $("#flips");
+  let opened = 0;
+  LOVE.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "flip";
+    b.innerHTML = `<div class="in"><div class="f"><span>${c.f}</span>Dokun</div><div class="b">${c.b}</div></div>`;
+    b.addEventListener("click", e => {
+      if (b.classList.contains("open")) return;
+      b.classList.add("open"); opened++;
+      burst(e.clientX, e.clientY, 8);
+      if (opened === LOVE.length) {
+        $("#cards-next").style.display = "";
+        note("💖", "Hepsi doğru, hepsi senin için");
+      }
+    });
+    flips.appendChild(b);
+  });
+  $("#cards-next").addEventListener("click", () => go("s-ticket"));
+
+  /* ---------- bilet ---------- */
+  function planList() {
+    if (answers.leftToMe) return ["Teoman'a bıraktım, sürpriz olsun 😌"];
+    return answers.plan.map(id => { const a = ACTS.find(x => x.id === id); return a.ic + " " + a.t; });
+  }
+  function buildTicket() {
+    $("#t-bun").textContent = answers.bun || "—";
+    $("#t-plan").innerHTML = planList().map(t => `<li>${t}</li>`).join("");
+    setTimeout(() => burst(innerWidth / 2, innerHeight / 3, 36), 300);
+  }
+  function tick() {
+    let d = Math.max(0, MEET - new Date());
+    const s = Math.floor(d / 1000);
+    $("#cd-d").textContent = Math.floor(s / 86400);
+    $("#cd-h").textContent = Math.floor(s % 86400 / 3600);
+    $("#cd-m").textContent = Math.floor(s % 3600 / 60);
+    $("#cd-s").textContent = s % 60;
+  }
+  tick(); setInterval(tick, 1000);
+
+  $("#send").addEventListener("click", async () => {
+    const lines = [
+      "Teoman 💌",
+      "Pazartesi 14 Aralık, 10:30, Oslo → EVET! 💖",
+      answers.noTries ? `(Hayır'a ${answers.noTries} kere basmaya çalıştım ama kaçtı 😅)` : "",
+      "",
+      "Planımız:",
+      ...planList().map((t, i) => `${i + 1}. ${t}`),
+      "",
+      "Çöreğim: " + answers.bun,
+      "",
+      "Seni çok seviyorum ❤️ — Reyhan"
+    ].filter((l, i, a) => !(l === "" && a[i - 1] === ""));
+    const text = lines.join("\n");
+    if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) {} }
+    location.href = "https://wa.me/?text=" + encodeURIComponent(text);
+  });
+
+  $("#ics").addEventListener("click", () => {
+    const desc = ("Plan: " + planList().join(", ") + "\\nÇörek: " + answers.bun).replace(/,/g, "\\,");
+    const ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Reyhan&Teoman//TR", "BEGIN:VEVENT",
+      "UID:reyhan-teoman-20261214@oslo", "DTSTAMP:20261210T120000Z",
+      "DTSTART:20261214T093000Z", "DTEND:20261214T170000Z",
+      "SUMMARY:Teoman ile buluşma 💖", "LOCATION:Oslo", "DESCRIPTION:" + desc,
+      "BEGIN:VALARM", "TRIGGER:-PT1H", "ACTION:DISPLAY", "DESCRIPTION:Teoman seni bekliyor 💖", "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"
+    ].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+    a.download = "bulusma-14-aralik.ics";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+})();
+</script>
+</body>
+</html>
